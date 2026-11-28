@@ -53,6 +53,14 @@ consumer and access credentials alone, so no bearer token is needed.
 
 ### Local development
 
+Requirements: [uv](https://docs.astral.sh/uv/), and Node.js 22.12 or newer.
+`pywrangler` shells out to `npx --yes wrangler` and refuses to run unless
+that resolves to wrangler 4.127.1 or newer. If an old wrangler is installed
+globally, `dev` exits with `wrangler version at least 4.127.1 required`; on
+a Node older than 22.12, current wrangler refuses to start, which pywrangler
+reports as `Failed to get wrangler version`. Check with
+`npx --yes wrangler --version`.
+
 Copy `job/.dev.vars.example` to `job/.dev.vars` and fill in real values;
 wrangler injects them as secrets during `dev`. Keep `DRY_RUN=1` to run
 everything except posting.
@@ -60,14 +68,20 @@ everything except posting.
 ```sh
 cd job
 uv run pytest
-uv run pywrangler dev --test-scheduled
+uv run pywrangler dev
 ```
 
 Then trigger the scheduled handler from another shell:
 
 ```sh
-curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=*%2F30+*+*+*+*"
+curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=*%2F30+*+*+*+*&format=json"
 ```
+
+The response's `outcome` is `ok` on success and `exception` when the handler
+raised; the Worker's `print()` output appears in the `dev` terminal.
+Do not use `/__scheduled` (the `--test-scheduled` route): it never reaches a
+Python Worker's `scheduled` handler and fails with
+`Method fetch does not exist`, because the Worker has no fetch handler.
 
 Widen `LOOKBACK_MINUTES` in `job/src/entry.py` to see the tweet text for
 competitions that launched further back.
