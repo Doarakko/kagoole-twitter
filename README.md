@@ -11,10 +11,6 @@ Please follow and enjoy Kaggle!
 Runs as a [Cloudflare Python Worker](https://developers.cloudflare.com/workers/languages/python/)
 on a Cron Trigger. There is no container and no cloud project to manage.
 
-> Migrating from the old GCP setup is not finished until the steps in
-> [CUTOVER.md](./CUTOVER.md) are done. Cloud Scheduler keeps invoking the old
-> Cloud Run job until it is paused, and both would post the same tweet.
-
 | Item | Value |
 | --- | --- |
 | Worker | `kagoole-twitter` |
