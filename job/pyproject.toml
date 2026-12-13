@@ -20,6 +20,9 @@ dev = [
 [tool.uv]
 # Nothing to build or install: this is a Worker, not a package.
 package = false
+# 公開から7日たった版だけを解決する（npm の min-release-age と dependabot の cooldown に揃える）。
+# 公開直後に乗っ取られた版を掴まないため
+exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 # Mirrors the Worker's import path. Wrangler flattens the directory holding
