@@ -22,14 +22,25 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
       # pywrangler shells out to wrangler, which requires Node 22 or newer.
+      # Pinned exactly (not '22' / 'lts/*'): a floating spec picks up a Node
+      # release on its publish day, which the 7-day cooldown forbids.
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: '22'
+          node-version: '24.23.0'
+
+      # pywrangler runs `npx --yes wrangler`, which fetches whatever wrangler is
+      # newest on npm at deploy time. Installing a pinned one first makes npx
+      # find it on PATH instead. min-release-age covers wrangler's own
+      # dependencies, which a global install does not lock.
+      - name: Install wrangler
+        run: npm install --global --min-release-age=7 wrangler@4.171.0
 
       - name: Set up uv
         uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
+          # Without this, setup-uv installs the newest uv release.
+          version: '0.13.13'
           enable-cache: true
 
       # pywrangler, not wrangler: the `workers` module is not built into the
