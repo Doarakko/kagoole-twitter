@@ -23,6 +23,9 @@ package = false
 # 公開から7日たった版だけを解決する（npm の min-release-age と dependabot の cooldown に揃える）。
 # 公開直後に乗っ取られた版を掴まないため
 exclude-newer = "7 days"
+# wheel だけを入れ、sdist はビルドしない。sdist のビルドは setup.py などのコードを動かすので、
+# npm の install script と同じ経路になる。wheel の無い依存を足すと lock が失敗するので、そのときに見直す
+no-build = true
 
 [tool.pytest.ini_options]
 # Mirrors the Worker's import path. Wrangler flattens the directory holding
